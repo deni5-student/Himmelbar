@@ -5,7 +5,7 @@
 At udvikle et brugervenligt digitalt bestillings- og administrationssystem til Himmelbar, som forbedrer gæsternes bestillingsoplevelse og effektiviserer medarbejdernes håndtering af bestillinger, lagerbeholdning og borde.
 
 ## MVP
-Bordbestilling, gæsteprofil med bestillingshistorik og automatisk lageropdatering |
+Bordbestilling, gæsteprofil med bestillingshistorik og automatisk lageropdatering
 
 ## Milestones
 
