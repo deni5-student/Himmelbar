@@ -24,6 +24,7 @@ namespace Himmelbar
             builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
             builder.Services.AddScoped<AgeVerificationService>();
             builder.Services.AddScoped<ProductRepository>();
+            builder.Services.AddScoped<CartService>();
 
             builder.Services.AddAuthentication(options =>
                 {
