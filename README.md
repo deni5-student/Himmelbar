@@ -19,7 +19,7 @@ Bordbestilling, gæsteprofil med bestillingshistorik og automatisk lageropdateri
 ### Sprint 1 – Gæstebestilling
 
 **Periode:** 11.–13. december 2026  
-**Estimering:** 22 Story Points
+**Estimering:** 21 Story Points
 
 Gæsten kan tilgå menukortet, bekræfte sin alder, oprette en gæsteprofil, vælge produkter, gennemføre en bestilling direkte fra sit bord og følge bestillingens status.
 
