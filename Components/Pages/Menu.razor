@@ -1,0 +1,77 @@
+﻿@page "/menu"
+@using Himmelbar.Models
+@using Himmelbar.Repositories
+@inject ProductRepository ProductRepo
+@using Himmelbar.Services
+@inject AgeVerificationService AgeService
+@inject IJSRuntime JS
+
+<PageTitle>Menukort</PageTitle>
+
+<h3>Menukort</h3>
+
+<div class="row">
+    @foreach (var product in products)
+    {
+        <div class="col-12 col-md-6 col-lg-4">
+
+            <div class="card mb-3">
+                <div class="card-body">
+
+                    <h4>@product.Name</h4>
+
+                    <p>@product.Description</p>
+
+                    <p>Pris: @product.Price.ToString("0.00") kr.</p>
+
+                    @if (product.ContainsAlcohol)
+                    {
+                        <span class="badge bg-warning text-dark">
+                            Indeholder alkohol
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">
+                            Alkoholfri
+                        </span>
+                    }
+                    @if (AgeService.CanOrderProduct(isOver18, product.ContainsAlcohol))
+                    {
+                        <button class="btn btn-primary">Bestil</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary" disabled>Bestil</button>
+                    }
+
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Product> products = new();
+
+    protected override void OnInitialized()
+    {
+        products = ProductRepo.GetAll();
+    }
+    private bool? isOver18 = null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            string? savedAge = await JS.InvokeAsync<string?>(
+                "sessionStorage.getItem", "isOver18");
+
+            if (bool.TryParse(savedAge, out bool age))
+            {
+                isOver18 = age;
+                StateHasChanged();
+            }
+        }
+    }
+}

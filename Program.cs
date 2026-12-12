@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Himmelbar.Services;
+using Himmelbar.Repositories;
 
 namespace Himmelbar
 {
@@ -22,6 +23,7 @@ namespace Himmelbar
             builder.Services.AddScoped<IdentityRedirectManager>();
             builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
             builder.Services.AddScoped<AgeVerificationService>();
+            builder.Services.AddScoped<ProductRepository>();
 
             builder.Services.AddAuthentication(options =>
                 {
