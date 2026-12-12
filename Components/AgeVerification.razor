@@ -1,0 +1,59 @@
+﻿@inject IJSRuntime JS
+
+@if (isOver18 == null)
+{
+    <div class="accordion" id="ageVerificationAccordion">
+        <div class="accordion-header">
+            <h4>Velkommen til Himmelbar</h4>
+        </div>
+
+        <div class="accordion-body">
+            <p>Er du fyldt 18 år?</p>
+
+            <button class="btn btn-success"
+                    @onclick="ConfirmAge">
+                Ja
+            </button>
+
+            <button class="btn btn-danger"
+                    @onclick="DeclineAge">
+                Nej
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    private bool? isOver18 = null;
+
+    private async Task ConfirmAge()
+    {
+        isOver18 = true;
+
+        await JS.InvokeVoidAsync(
+            "sessionStorage.setItem", "isOver18", "true");
+    }
+
+    private async Task DeclineAge()
+    {
+        isOver18 = false;
+
+        await JS.InvokeVoidAsync(
+            "sessionStorage.setItem", "isOver18", "false");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            string? savedAge = await JS.InvokeAsync<string?>(
+                "sessionStorage.getItem", "isOver18");
+
+            if (savedAge != null)
+            {
+                isOver18 = bool.Parse(savedAge);
+                StateHasChanged();
+            }
+        }
+    }
+}
