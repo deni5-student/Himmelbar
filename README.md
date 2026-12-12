@@ -4,12 +4,14 @@
 
 At udvikle et brugervenligt digitalt bestillings- og administrationssystem til Himmelbar, som forbedrer gæsternes bestillingsoplevelse og effektiviserer medarbejdernes håndtering af bestillinger, lagerbeholdning og borde.
 
+## MVP
+Bordbestilling, gæsteprofil med bestillingshistorik og automatisk lageropdatering |
+
 ## Milestones
 
 | Milestone | Målsætning |
 |---|---|
 | Sprint 1 | Gæstebestilling |
-| MVP | Bordbestilling, gæsteprofil med bestillingshistorik og automatisk lageropdatering |
 | Sprint 2 | Lagerstyring og medarbejderadministration |
 
 ## Sprint Goals
