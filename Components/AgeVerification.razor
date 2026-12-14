@@ -1,4 +1,6 @@
 ﻿@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 @if (isOver18 == null)
 {
@@ -32,6 +34,8 @@
 
         await JS.InvokeVoidAsync(
             "sessionStorage.setItem", "isOver18", "true");
+
+        Navigation.NavigateTo("/menu");
     }
 
     private async Task DeclineAge()
@@ -40,6 +44,8 @@
 
         await JS.InvokeVoidAsync(
             "sessionStorage.setItem", "isOver18", "false");
+
+        Navigation.NavigateTo("/menu");
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -49,10 +55,11 @@
             string? savedAge = await JS.InvokeAsync<string?>(
                 "sessionStorage.getItem", "isOver18");
 
-            if (savedAge != null)
+            if (bool.TryParse(savedAge, out bool age))
             {
-                isOver18 = bool.Parse(savedAge);
-                StateHasChanged();
+                isOver18 = age;
+
+                Navigation.NavigateTo("/menu");
             }
         }
     }

@@ -25,6 +25,12 @@ namespace Himmelbar
             builder.Services.AddScoped<AgeVerificationService>();
             builder.Services.AddScoped<ProductRepository>();
             builder.Services.AddScoped<CartService>();
+            builder.Services.AddSingleton<TableRepository>();
+            builder.Services.AddSingleton<QrCodeService>();
+            builder.Services.AddScoped<OrderRepository>();
+            builder.Services.AddScoped<OrderService>();
+            builder.Services.AddScoped<InventoryRepository>();
+            builder.Services.AddScoped<InventoryService>();
 
             builder.Services.AddAuthentication(options =>
                 {

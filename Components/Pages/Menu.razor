@@ -6,10 +6,37 @@
 @inject AgeVerificationService AgeService
 @inject IJSRuntime JS
 @inject CartService Cart
+@inject TableRepository TableRepo
+
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthStateProvider
+@inject OrderService OrderService
 
 <PageTitle>Menukort</PageTitle>
 
 <h3>Menukort</h3>
+
+@if (selectedTable != null && selectedTable.IsActive)
+{
+    <div class="alert alert-success">
+        Du bestiller til bord @selectedTable.TableNumber
+
+        @if (selectedTable.IsTerrace)
+        {
+            <span> - Tagterrasse</span>
+        }
+        else
+        {
+            <span> - Indendørs</span>
+        }
+    </div>
+}
+else if (TableId.HasValue)
+{
+    <div class="alert alert-danger">
+        Bordet findes ikke eller er ikke aktivt.
+    </div>
+}
 
 <div class="row">
     @foreach (var product in products)
@@ -64,6 +91,14 @@
 
 <h3>Indkøbskurv</h3>
 
+@if (!string.IsNullOrEmpty(orderMessage))
+{
+    <div class="alert alert-success mt-3">
+        <h5>Tak for din bestilling!</h5>
+        <p class="mb-0">@orderMessage</p>
+    </div>
+}
+
 @if (Cart.GetItems().Count == 0)
 {
     <p>Din indkøbskurv er tom.</p>
@@ -81,8 +116,167 @@ else
     <hr />
 
     <h4>Samlet pris: @Cart.GetTotalPrice().ToString("0.00") kr.</h4>
-}
 
+    <div class="mt-3">
+        @if (selectedTable == null || !selectedTable.IsActive)
+        {
+            <p class="text-warning">Du skal vælge et bord.</p>
+        }
+        else
+        {
+            <p>Valgt bord: @selectedTable.TableNumber</p>
+        }
+
+        <button class="btn btn-primary"
+                @onclick="() => showTableSelection = true">
+            @(selectedTable == null || !selectedTable.IsActive
+                ? "Vælg bord"
+                : "Skift bord")
+        </button>
+    </div>
+
+    @if (showTableSelection)
+    {
+        <div class="modal-backdrop show"></div>
+
+        <div class="modal show d-block"
+             tabindex="-1"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="tableModalTitle">
+
+            <div class="modal-dialog modal-xl
+                modal-dialog-centered
+                modal-dialog-scrollable">
+
+                <div class="modal-content">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="tableModalTitle">
+                            Bordoversigt
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                aria-label="Luk"
+                                @onclick="() => showTableSelection = false">
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        <TableOverview OnTableSelected="SelectTable" />
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary"
+                                @onclick="() => showTableSelection = false">
+                            Annuller
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+
+    <button class="btn btn-success mt-3"
+            disabled="@(selectedTable == null ||
+                        !selectedTable.IsActive ||
+                        isOrdering)"
+            @onclick="OpenOrderDialog">
+        Gennemfør bestilling
+    </button>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger mt-3">
+            @errorMessage
+        </div>
+    }
+}
+@if (showOrderDialog)
+{
+    <div class="modal-backdrop show"></div>
+
+    <div class="modal show d-block"
+         tabindex="-1"
+         role="dialog"
+         aria-modal="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        Bekræft bestilling
+                    </h5>
+
+                    <button class="btn-close"
+                            @onclick="() => showOrderDialog = false">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <p>Bord: @selectedTable?.TableNumber</p>
+
+                    @foreach (var item in Cart.GetItems())
+                    {
+                        <div class="d-flex justify-content-between">
+                            <span>
+                                @item.Product.Name x @item.Quantity
+                            </span>
+                            <span>
+                                @item.TotalPrice.ToString("0.00") kr.
+                            </span>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <h5>
+                        Samlet pris:
+                        @Cart.GetTotalPrice().ToString("0.00") kr.
+                    </h5>
+
+                    <label class="form-label mt-3">
+                        Telefonnummer
+                    </label>
+
+                    <input type="tel"
+                           class="form-control"
+                           placeholder="Indtast telefonnummer"
+                           maxlength="8"
+                           @bind="phoneNumber" />
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger mt-3">
+                            @errorMessage
+                        </div>
+                    }
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button class="btn btn-secondary"
+                            disabled="@isOrdering"
+                            @onclick="() => showOrderDialog = false">
+                        Annuller
+                    </button>
+
+                    <button class="btn btn-success"
+                            disabled="@isOrdering"
+                            @onclick="PlaceOrderAsync">
+                        Bekræft bestilling
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
 @code {
     private List<Product> products = new();
 
@@ -92,6 +286,29 @@ else
     }
     private bool? isOver18 = null;
 
+    private bool showTableSelection = false;
+
+    private void SelectTable(Table table)
+    {
+        selectedTable = table;
+        showTableSelection = false;
+    }
+    private bool showOrderDialog = false;
+    private string phoneNumber = "";
+
+    private async Task OpenOrderDialog()
+    {
+        errorMessage = "";
+
+        var authState =
+            await AuthStateProvider.GetAuthenticationStateAsync();
+
+        phoneNumber = authState.User.Identity?.IsAuthenticated == true
+            ? authState.User.Identity.Name ?? ""
+            : "";
+
+        showOrderDialog = true;
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -104,6 +321,63 @@ else
                 isOver18 = age;
                 StateHasChanged();
             }
+        }
+    }
+    [SupplyParameterFromQuery(Name = "table")]
+    public int? TableId { get; set; }
+
+    private Table? selectedTable;
+
+    protected override void OnParametersSet()
+    {
+        selectedTable = TableId.HasValue
+            ? TableRepo.GetById(TableId.Value)
+            : null;
+    }
+
+    private string orderMessage = "";
+    private string errorMessage = "";
+    private bool isOrdering = false;
+
+    private async Task PlaceOrderAsync()
+    {
+        if (selectedTable == null || isOrdering)
+            return;
+
+        isOrdering = true;
+        orderMessage = "";
+        errorMessage = "";
+
+        try
+        {
+            var authState =
+                await AuthStateProvider.GetAuthenticationStateAsync();
+
+            var order = await OrderService.CreateOrderAsync(
+                authState.User,
+                selectedTable.Id,
+                Cart.GetItems(),
+                isOver18,
+                phoneNumber);
+
+            Cart.Clear();
+            showOrderDialog = false;
+
+            orderMessage =
+                $"Bestilling #{order.Id} er modtaget. " +
+                $"Dine drinks bliver leveret til bord {selectedTable.TableNumber}.";
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            errorMessage = "Bestillingen kunne ikke gennemføres.";
+        }
+        finally
+        {
+            isOrdering = false;
         }
     }
 }

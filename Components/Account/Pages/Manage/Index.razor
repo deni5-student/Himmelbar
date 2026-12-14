@@ -4,6 +4,10 @@
 @using Microsoft.AspNetCore.Authorization
 @using Himmelbar.Data
 
+@using Himmelbar.Models
+@using Himmelbar.Repositories
+@inject OrderRepository OrderRepo
+
 @attribute [Authorize]
 
 @inject UserManager<ApplicationUser> UserManager
@@ -27,11 +31,68 @@
     </div>
 </div>
 
+<hr />
+
+<h3>Mine bestillinger</h3>
+
+@if (orders.Count == 0)
+{
+    <p>Du har endnu ingen bestillinger.</p>
+}
+else
+{
+    @foreach (var order in orders)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>Bestilling #@order.Id</h5>
+
+                <p>
+                    Dato: @order.CreatedAt.ToString("dd-MM-yyyy HH:mm") UTC
+                </p>
+
+                <p>Bord: @order.TableId</p>
+
+                <p>
+                    Status:
+                    <span class="badge bg-success">
+                        @order.Status
+                    </span>
+                </p>
+
+                <hr />
+
+                @foreach (var line in order.OrderLines)
+                {
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>
+                            @line.ProductName x @line.Quantity
+                        </span>
+                        <span>
+                            @line.TotalPrice.ToString("0.00") kr.
+                        </span>
+                    </div>
+                }
+
+                <hr />
+
+                <h5>
+                    Samlet pris: @order.TotalPrice.ToString("0.00") kr.
+                </h5>
+
+            </div>
+        </div>
+    }
+}
+
 @code {
     private string? phoneNumber;
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
+
+    private List<Order> orders = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -44,5 +105,8 @@
         }
 
         phoneNumber = await UserManager.GetPhoneNumberAsync(user);
+
+        orders = await OrderRepo.GetByGuestIdAsync(
+        user.Id, phoneNumber);
     }
 }
