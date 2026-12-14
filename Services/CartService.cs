@@ -62,5 +62,9 @@ namespace Himmelbar.Services
         {
             return items.Sum(i => i.TotalPrice);
         }
+        public void Clear()
+        {
+            items.Clear();
+        }
     }
 }

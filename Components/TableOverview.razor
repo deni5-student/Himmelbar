@@ -1,0 +1,59 @@
+﻿@using Himmelbar.Models
+@using Himmelbar.Repositories
+@using Himmelbar.Services
+
+@inject TableRepository TableRepo
+@inject QrCodeService QrService
+@inject NavigationManager Navigation
+
+@foreach (var isTerrace in new[] { false, true })
+{
+    <h5>@(isTerrace ? "Tagterrasse" : "Indendørs")</h5>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        @foreach (var table in TableRepo.GetAll()
+            .Where(t => t.IsTerrace == isTerrace && t.IsActive))
+        {
+            @if (ShowQrCodes)
+            {
+                <div class="card text-center p-3"
+                     style="width: 180px;">
+
+                    <h5>Bord @table.TableNumber</h5>
+
+                    <img src="@QrService.GenerateQrCode(
+                         $"{Navigation.BaseUri}menu?table={table.Id}")"
+                         class="img-fluid"
+                         alt="QR-kode til bord @table.TableNumber" />
+
+                    <a href="@($"{Navigation.BaseUri}menu?table={table.Id}")"
+                       class="btn btn-primary mt-3">
+                        Åbn menukort
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <button class="btn @(isTerrace
+                            ? "btn-outline-success"
+                            : "btn-outline-primary")"
+                        @onclick="() => OnTableSelected.InvokeAsync(table)">
+
+                    Bord @table.TableNumber
+
+                </button>
+            }
+        }
+
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool ShowQrCodes { get; set; } = false;
+
+    [Parameter]
+    public EventCallback<Table> OnTableSelected { get; set; }
+}
