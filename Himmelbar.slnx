@@ -1,4 +1,5 @@
-<Solution>
-  <Project Path="../Himmelbar.Tests/Himmelbar.Tests.csproj" />
+﻿<Solution>
+  <Project Path="Himmelbar.Tests/Himmelbar.Tests.csproj" />
   <Project Path="Himmelbar.csproj" />
 </Solution>
+
